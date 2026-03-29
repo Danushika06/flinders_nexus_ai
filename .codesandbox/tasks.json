@@ -1,0 +1,40 @@
+{
+  "$schema": "https://codesandbox.io/schemas/tasks.json",
+  "setupTasks": [
+    {
+      "name": "Configure Environment",
+      "command": "bash .codesandbox/setup.sh"
+    },
+    {
+      "name": "Build & Start All Services",
+      "command": "docker compose up --build -d"
+    },
+    {
+      "name": "Wait for Backend",
+      "command": "timeout 180 bash -c 'until curl -sf http://localhost:8000/health > /dev/null; do echo \"Waiting for backend...\"; sleep 5; done && echo \"Backend is ready!\"'"
+    },
+    {
+      "name": "Seed Demo Accounts",
+      "command": "docker compose exec -T backend uv run python scripts/seed_demo.py"
+    }
+  ],
+  "tasks": {
+    "logs": {
+      "name": "NexusAI — Live Logs",
+      "command": "docker compose logs -f",
+      "runAtStart": true,
+      "preview": {
+        "port": 3000,
+        "prRedirect": true
+      }
+    },
+    "restart": {
+      "name": "Restart All Services",
+      "command": "docker compose restart"
+    },
+    "backend-shell": {
+      "name": "Backend Shell",
+      "command": "docker compose exec backend bash"
+    }
+  }
+}
