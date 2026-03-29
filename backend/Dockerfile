@@ -8,12 +8,12 @@ RUN apt-get update && apt-get install -y \
     g++ \
     && rm -rf /var/lib/apt/lists/*
 
-# Install uv
-RUN pip install uv
+# Install uv + setuptools (required to build openai-whisper)
+RUN pip install uv setuptools
 
-# Copy dependency files
-COPY pyproject.toml ./
-RUN uv sync --frozen || uv sync
+# Copy dependency files (uv.lock must be present for --frozen)
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen
 
 # Download spaCy model
 RUN uv run python -m spacy download en_core_web_sm || true
